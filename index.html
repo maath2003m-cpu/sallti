@@ -1,67 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سلّتي | حاسبة أسعار شي إن</title>
-<meta name="claude:search" content="حاسبة أسعار طلبات شي إن بالدينار العراقي. يلصق المستخدم رابط السلة ويكتب مجموعها فيظهر المجموع بالدينار. تصميم نظيف للموبايل بأسلوب بطاقات.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b19"><title>قطعة Qitaa | شحن مشتريات SHEIN إلى العراق</title>
 <style>
-:root{--bg:#faf6f3;--card:#fff;--ink:#231b1e;--mut:#7b6d72;--line:#eadfe0;--acc:#a8325a;--acc2:#7d2043;--soft:#f8e9ef;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#171214;--card:#221b1e;--ink:#f4ecee;--mut:#b3a3a8;--line:#3a2f33;--acc:#f08aab;--acc2:#d96b90;--soft:#33202a;--on:#231017}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Tajawal,sans-serif}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-main{max-width:520px;margin:0 auto;padding:28px 16px 40px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:28px 20px;box-shadow:0 10px 30px rgba(0,0,0,.07);text-align:center}
-.logo{font-size:44px;font-weight:800;color:var(--acc);line-height:1.2}
-h1{font-size:24px;line-height:1.6;margin:14px 0 6px}
-.sub{color:var(--mut);margin:0 0 20px}
-input{width:100%;font:inherit;padding:15px 16px;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);min-width:0;margin-bottom:12px;text-align:center}
-input:focus{outline:none;border-color:var(--acc)}
-.btn{display:block;width:100%;font:inherit;font-weight:800;font-size:18px;padding:15px;border:0;border-radius:18px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);cursor:pointer}
-.btn:active{transform:scale(.98)}
-#result{margin-top:18px;background:var(--soft);border-radius:18px;padding:16px}
-.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
-.totalbox{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:800}
-#total{font-size:24px;color:var(--acc)}
-.lbl{color:var(--mut)}
-.note{font-size:13px;color:var(--mut)}
-</style>
-</head>
-<body>
-<main>
-<div class="card">
-<div class="logo">سلّتي</div>
-<h1>احسب سعر سلتك من شي إن بالدينار العراقي</h1>
-<p class="sub">الصق رابط سلة مشترياتك بالأسفل، واكتب مجموعها.</p>
-<input id="link" type="url" dir="ltr" placeholder="https://onelink.shein.com/..." aria-label="رابط السلة">
-<div id="step2" hidden>
-<input id="cart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مجموع السلة بالدولار، مثال: 12" aria-label="مجموع السلة بالدولار">
-</div>
-<button class="btn" id="go" type="button">احسب سعر السلة</button>
-<div id="result" hidden aria-live="polite">
-<div class="row"><span>المجموع بالدولار</span><b id="usd"></b></div>
-<div class="row"><span>المجموع الفرعي</span><b id="sub"></b></div>
-<div class="totalbox"><span>الإجمالي</span><b id="total">0 د.ع</b></div>
-<div class="note">السعر لا يشمل التوصيل.<br>التوصيل <span id="dl"></span> لكل المحافظات.</div>
-</div>
-</div>
-</main>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+:root{--ink:#101918;--muted:#75817e;--teal:#12b6a5;--deep:#087e73;--pale:#eaf7f5;--line:#dce9e6;--white:#fff;--bg:#f2f8f7}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:'Cairo',system-ui,sans-serif;color:var(--ink)}header{height:76px;background:#071b19;color:white;border-bottom:5px solid var(--teal);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 980px)/2));position:sticky;top:0;z-index:5}.brand{font-size:23px;font-weight:900}.brand span{color:var(--teal)}.lang{border:1px solid #49605d;border-radius:30px;padding:7px 14px;color:#d8e7e4;font-size:13px}.wrap{max-width:760px;margin:36px auto;padding:0 18px 55px}.panel{background:#fff;border:1px solid var(--line);border-radius:28px;padding:28px;box-shadow:0 12px 35px #0b40300b}.hero{text-align:center}.logo{font-size:42px;font-weight:900;line-height:1.12;margin:0}.logo span{display:block;color:var(--teal);font-size:35px}.hero h1{font-size:27px;line-height:1.55;margin:28px 0 10px}.desc{color:var(--muted);font-size:16px;line-height:1.9;margin:0 auto 24px;max-width:560px}.field{width:100%;border:1px solid var(--line);border-radius:18px;background:#f0f7f6;padding:17px 18px;font:inherit;font-size:15px;outline:none;direction:ltr;text-align:left}.field:focus{border-color:var(--teal);box-shadow:0 0 0 3px #12b6a51b}.primary{border:0;border-radius:18px;background:linear-gradient(100deg,#087e73,#13bba9);color:white;font:800 17px 'Cairo';padding:16px;width:100%;margin-top:14px;cursor:pointer;box-shadow:0 9px 20px #12b6a52c}.primary:disabled{opacity:.6;cursor:wait}.hint{font-size:13px;color:var(--muted);margin:12px 0 0;line-height:1.8}.status{display:none;margin-top:14px;padding:12px 14px;background:#fff8e7;border:1px solid #f1dfb3;border-radius:13px;color:#795a16;font-size:13px;line-height:1.8}.status.show{display:block}.result{display:none;margin-top:22px}.result.show{display:block}.result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.result-head h2{font-size:25px;margin:0}.sub{color:var(--muted);font-size:14px}.outline{border:1px solid var(--teal);background:white;color:var(--deep);border-radius:14px;padding:10px 17px;font:700 14px 'Cairo';cursor:pointer}.summary{background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:18px}.summary h3{margin:0 0 16px;font-size:19px}.rowline{display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid #e8efed;color:var(--muted)}.rowline b{color:var(--ink);font-weight:700}.grand{background:#dcf6f1;border-radius:13px;padding:13px 15px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;color:var(--deep);font-weight:900}.grand strong{color:var(--ink);font-size:21px}.smallnote{text-align:center;color:var(--muted);font-size:13px;line-height:1.9;margin:12px 0 0}.products{display:grid;gap:10px}.product{border:1px solid var(--line);border-radius:17px;padding:12px;display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center}.product img{width:70px;height:78px;object-fit:cover;border-radius:11px;background:#f1f5f4}.product .name{font-size:13px;font-weight:700;line-height:1.6}.product .price{font-size:13px;color:var(--deep);font-weight:800;white-space:nowrap}.product input{width:56px;border:1px solid var(--line);border-radius:8px;padding:5px;font:inherit;text-align:center}.product .remove{border:0;background:none;color:#a44;cursor:pointer;font-size:18px}.tools{display:flex;gap:10px;margin-top:15px}.tools>*{flex:1}.social{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.social a{display:block;text-decoration:none;text-align:center;color:white;border-radius:15px;padding:14px 8px;font-weight:800;font-size:14px}.wa{background:#20c96b}.ig{background:linear-gradient(100deg,#d51c9a,#ff9c38)}.foot{text-align:center;color:#81908c;font-size:12px;margin-top:25px}.manual{margin-top:22px;border-top:1px dashed var(--line);padding-top:17px}.manual summary{font-weight:800;color:var(--deep);cursor:pointer}.manualgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.manualgrid input{min-width:0;border:1px solid var(--line);border-radius:11px;padding:10px;font:inherit}.manualgrid button{grid-column:1/-1;border:0;border-radius:11px;background:#e1f5f1;color:var(--deep);font:800 14px 'Cairo';padding:11px;cursor:pointer}.rate{display:inline-flex;background:#123c37;color:#b8f4e9;border-radius:30px;padding:5px 11px;font-size:12px;margin-top:9px}
+@media(max-width:560px){.wrap{margin:20px auto;padding:0 13px 35px}.panel{padding:22px 17px;border-radius:23px}.hero h1{font-size:23px}.logo{font-size:36px}.result-head h2{font-size:22px}.summary{padding:17px}.product{grid-template-columns:58px 1fr auto}.product img{width:58px;height:68px}.tools{flex-direction:column}.social{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><header><div class="lang">AR　 EN</div><div class="brand"><span>قطعة</span> Qitaa</div></header>
+<main class="wrap"><section class="panel hero" id="entry"><p class="logo">Qitaa<span>قطعة</span></p><h1>قطعة للشحن من شي إن إلى العراق</h1><p class="desc">الصق رابط سلة مشترياتك بالأسفل، وقطعة تحاول قراءة المنتجات وحساب طلبك بالدينار العراقي.</p>
+<input id="cartUrl" class="field" type="url" placeholder="https://onelink.shein.com/..." autocomplete="url"><button class="primary" id="calculate">احسب سعر السلة</button><div class="rate">سعر الصرف الثابت: 1$ = 1,550 د.ع</div><p class="hint">الشحن المتوقع 12 إلى 18 يوم في الظروف الطبيعية. أجور التوصيل الافتراضية 5,000 د.ع ويمكن تعديلها.</p><div id="status" class="status" role="status"></div>
+<details class="manual"><summary>إضافة المنتجات يدوياً إذا تعذرت قراءة رابط شي إن</summary><div class="manualgrid"><input id="pname" placeholder="اسم المنتج"><input id="pprice" type="number" min="0" step="0.01" placeholder="السعر بالدولار"><input id="pqty" type="number" min="1" value="1" placeholder="الكمية"><input id="pimage" placeholder="رابط صورة المنتج (اختياري)" dir="ltr"><button id="addProduct">إضافة المنتج إلى السلة</button></div></details></section>
+<section class="result" id="result"><div class="result-head"><div><h2>شُحنتك</h2><div class="sub" id="count">0 منتج في السلة</div></div><button class="outline" id="reset">البدء من جديد</button></div>
+<div class="summary"><h3>ملخص الطلب <span style="color:#1cbe6a">●</span></h3><div class="rowline"><span>عدد القطع</span><b id="pieces">0</b></div><div class="rowline"><span>المجموع الفرعي</span><b id="subtotal">0 د.ع</b></div><div class="rowline"><span>سعر الصرف</span><b>1$ = 1,550 د.ع</b></div><div class="rowline"><span>التوصيل</span><b id="deliveryText">5,000 د.ع</b></div><div class="grand"><span>الإجمالي</span><strong id="total">0 د.ع</strong></div><p class="smallnote">السعر يشمل التوصيل حسب الأجور المحددة. تأكد من الأسعار النهائية قبل تأكيد الطلب.</p><div class="tools"><button class="outline" id="copy">نسخ ملخص الطلب</button><button class="outline" id="editDelivery">تعديل أجور التوصيل</button></div><div class="social"><a class="ig" id="instagram" href="https://www.instagram.com/" target="_blank" rel="noopener">إرسال الطلب إلى إنستغرام　◎</a><a class="wa" id="whatsapp" href="#" target="_blank" rel="noopener">إرسال الطلب إلى واتساب　◉</a></div></div>
+<h3 style="font-size:18px">منتجات السلة</h3><div id="products" class="products"></div><p class="foot">Qitaa قطعة · الشحن من SHEIN إلى العراق</p></section></main>
 <script>
-const $=id=>document.getElementById(id);
-const DELIVERY=5000;
-function show(v,n){const f=x=>x.toLocaleString('en-US')+' د.ع';$('usd').textContent='$'+v.toFixed(2);$('sub').textContent=f(n);$('total').textContent=f(n);$('dl').textContent=DELIVERY.toLocaleString('en-US');}
-$('go').onclick=async()=>{
- if(!$('link').value.trim()){$('link').focus();return}
- if($('step2').hidden){$('step2').hidden=false;$('cart').focus();return}
- const v=parseFloat($('cart').value);
- if(!v){$('cart').focus();return}
- const local=Math.round(v*1550);
- let n=local;
- try{const r=await fetch('/api/cart?'+new URLSearchParams({link:$('link').value.trim(),total:v})),d=await r.json();if(r.ok&&d.iqd)n=d.iqd}catch(e){}
- show(v,n);$('result').hidden=false;$('result').scrollIntoView({behavior:'smooth'});
-};
-</script>
-</body>
-</html>
+const RATE=1550;let delivery=5000,items=[],sourceUrl='';const $=id=>document.getElementById(id);const fmt=n=>Math.round(n).toLocaleString('en-US')+' د.ع';
+function msg(t){$('status').textContent=t;$('status').classList.add('show')}function hideMsg(){$('status').classList.remove('show')}
+function render(){const pieces=items.reduce((s,p)=>s+p.qty,0),sub=items.reduce((s,p)=>s+p.price*p.qty*RATE,0);$('count').textContent=`${items.length} منتج في السلة`;$('pieces').textContent=pieces;$('subtotal').textContent=fmt(sub);$('deliveryText').textContent=fmt(delivery);$('total').textContent=fmt(sub+delivery);$('products').innerHTML=items.map((p,i)=>`<article class="product"><img src="${escapeAttr(p.image||'')}" onerror="this.style.visibility='hidden'" alt=""><div><div class="name">${escapeHtml(p.name)}</div><div class="sub">${p.price.toFixed(2)}$ · ${fmt(p.price*RATE)} × <input aria-label="الكمية" type="number" min="1" max="99" value="${p.qty}" data-qty="${i}"></div></div><div><div class="price">${fmt(p.price*p.qty*RATE)}</div><button class="remove" data-remove="${i}" aria-label="حذف">×</button></div></article>`).join('');$('result').classList.add('show');const summary=`طلب Qitaa\nعدد المنتجات: ${items.length}\nعدد القطع: ${pieces}\nالمجموع: ${fmt(sub)}\nالتوصيل: ${fmt(delivery)}\nالإجمالي: ${fmt(sub+delivery)}\nسعر الصرف: 1550 دينار لكل دولار\nرابط السلة: ${sourceUrl}`;$('whatsapp').href='https://wa.me/?text='+encodeURIComponent(summary);$('copy').onclick=()=>navigator.clipboard?.writeText(summary).then(()=>msg('تم نسخ ملخص الطلب.')).catch(()=>msg('تعذر النسخ تلقائياً؛ يمكنك تحديد الملخص وإعادة المحاولة.'));}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function escapeAttr(s){return escapeHtml(s)}
+function add(p){if(!p.name||!Number.isFinite(+p.price)||+p.price<=0)return;items.push({name:String(p.name).slice(0,180),price:+p.price,qty:Math.max(1,Math.min(99,+p.qty||1)),image:p.image||''});render()}
+$('calculate').onclick=async()=>{hideMsg();const url=$('cartUrl').value.trim();if(!/^https:\/\/(?:[\w-]+\.)?(?:shein\.com|onelink\.shein\.com)(?:\/|$)/i.test(url)){msg('يرجى إدخال رابط مشاركة صحيح من SHEIN يبدأ بـ https://');return}sourceUrl=url;$('calculate').disabled=true;$('calculate').textContent='جارٍ فحص الرابط…';try{const r=await fetch('/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});const d=await r.json();if(d.products?.length){items=d.products.map(p=>({name:p.name||'منتج من SHEIN',price:Number(p.price)||0,qty:Number(p.qty)||1,image:p.image||''})).filter(p=>p.price>0);render();msg(d.note||'تم جلب المنتجات. راجع الأسعار والكميات قبل اعتماد الطلب.')}else{msg(d.message||'تعذر استخراج المنتجات تلقائياً من الرابط. استخدم الإضافة اليدوية أو أرسل صور السلة حتى نضيفها لك.')}}catch(e){msg('تعذر الاتصال بخدمة قراءة السلة. يمكنك إضافة المنتجات يدوياً حالياً.')}finally{$('calculate').disabled=false;$('calculate').textContent='احسب سعر السلة'}};
+$('addProduct').onclick=()=>{add({name:$('pname').value.trim(),price:$('pprice').value,qty:$('pqty').value,image:$('pimage').value.trim()});$('pname').value='';$('pprice').value='';$('pqty').value='1';$('pimage').value='';};$('products').addEventListener('click',e=>{const i=e.target.dataset.remove;if(i!==undefined){items.splice(+i,1);render()}});$('products').addEventListener('change',e=>{const i=e.target.dataset.qty;if(i!==undefined){items[+i].qty=Math.max(1,Math.min(99,+e.target.value||1));render()}});$('editDelivery').onclick=()=>{const v=prompt('أدخل أجور التوصيل بالدينار العراقي',delivery);if(v!==null&&Number.isFinite(+v)&&+v>=0){delivery=+v;render()}};$('reset').onclick=()=>{items=[];sourceUrl='';$('cartUrl').value='';$('result').classList.remove('show');hideMsg();window.scrollTo({top:0,behavior:'smooth'})};
+</script></body></html>
