@@ -22,8 +22,10 @@ input:focus{outline:none;border-color:var(--acc)}
 .btn{display:block;width:100%;font:inherit;font-weight:800;font-size:18px;padding:15px;border:0;border-radius:18px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);cursor:pointer}
 .btn:active{transform:scale(.98)}
 #result{margin-top:18px;background:var(--soft);border-radius:18px;padding:16px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.totalbox{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:800}
+#total{font-size:24px;color:var(--acc)}
 .lbl{color:var(--mut)}
-#total{font-size:34px;font-weight:800;color:var(--acc)}
 .note{font-size:13px;color:var(--mut)}
 </style>
 </head>
@@ -35,28 +37,30 @@ input:focus{outline:none;border-color:var(--acc)}
 <p class="sub">الصق رابط سلة مشترياتك بالأسفل، واكتب مجموعها.</p>
 <input id="link" type="url" dir="ltr" placeholder="https://onelink.shein.com/..." aria-label="رابط السلة">
 <div id="step2" hidden>
-<input id="cart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مجموع السلة مثل ما يظهر بتطبيق شي إن" aria-label="مجموع السلة">
+<input id="cart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مجموع السلة بالدولار، مثال: 12" aria-label="مجموع السلة بالدولار">
 </div>
 <button class="btn" id="go" type="button">احسب سعر السلة</button>
 <div id="result" hidden aria-live="polite">
-<div class="lbl">المجموع بالدينار العراقي</div>
-<div id="total">0 د.ع</div>
-<div class="note">السعر تقديري حسب مجموع السلة المكتوب.</div>
+<div class="row"><span>المجموع بالدولار</span><b id="usd"></b></div>
+<div class="row"><span>المجموع الفرعي</span><b id="sub"></b></div>
+<div class="totalbox"><span>الإجمالي</span><b id="total">0 د.ع</b></div>
+<div class="note">السعر لا يشمل التوصيل.<br>التوصيل <span id="dl"></span> لكل المحافظات.</div>
 </div>
 </div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const DELIVERY=5000;
+function show(v,n){const f=x=>x.toLocaleString('en-US')+' د.ع';$('usd').textContent='$'+v.toFixed(2);$('sub').textContent=f(n);$('total').textContent=f(n);$('dl').textContent=DELIVERY.toLocaleString('en-US');}
 $('go').onclick=async()=>{
  if(!$('link').value.trim()){$('link').focus();return}
  if($('step2').hidden){$('step2').hidden=false;$('cart').focus();return}
  const v=parseFloat($('cart').value);
  if(!v){$('cart').focus();return}
- const local=Math.ceil(v*1550/250-1e-9)*250;
+ const local=Math.round(v*1550);
  let n=local;
  try{const r=await fetch('/api/cart?'+new URLSearchParams({link:$('link').value.trim(),total:v})),d=await r.json();if(r.ok&&d.iqd)n=d.iqd}catch(e){}
- $('total').textContent=n.toLocaleString('en-US')+' د.ع';
- $('result').hidden=false;$('result').scrollIntoView({behavior:'smooth'});
+ show(v,n);$('result').hidden=false;$('result').scrollIntoView({behavior:'smooth'});
 };
 </script>
 </body>

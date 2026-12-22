@@ -12,7 +12,7 @@ async function readCart(link) {
   return null;
 }
 
-const toIQD = n => Math.ceil(n * RATE / 250 - 1e-9) * 250;
+const toIQD = n => Math.round(n * RATE);
 
 function send(res, code, body, type = 'application/json') {
   res.writeHead(code, { 'Content-Type': type + '; charset=utf-8' });
