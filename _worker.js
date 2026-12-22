@@ -23,6 +23,24 @@ function parsePage(html){const found=[];const scripts=/<script\b([^>]*)>([\s\S]*
 }
 export default {async fetch(request,env){const url=new URL(request.url);if(request.method==='OPTIONS')return new Response(null,{headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST,GET,OPTIONS','access-control-allow-headers':'content-type'}});if(url.pathname==='/api/health')return json({ok:true,service:'Qitaa',currency:'IQD'});if(url.pathname==='/api/import'&&request.method==='POST'){
  let body;try{body=await request.json()}catch{return json({message:'الرابط غير واضح. تأكد من نسخه كاملاً.'},400)}let target;try{target=new URL(String(body.url||''))}catch{return json({message:'رابط السلة غير صالح.'},400)}if(target.protocol!=='https:'||!/(^|\.)shein\.com$/i.test(target.hostname))return json({message:'الصق رابط مشاركة من SHEIN يبدأ بـ https://'} ,400);
- try{const response=await fetch(target.href,{redirect:'follow',headers:{'User-Agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1','Accept':'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8','Accept-Language':'en-US,en;q=0.9,ar;q=0.8','Referer':'https://www.shein.com/'},signal:AbortSignal.timeout(18000)});if(!response.ok)return json({message:'تعذر جلب بيانات السلة من SHEIN حالياً. قد تكون صفحة المشاركة غير متاحة أو تتطلب صلاحية.'},502);const type=response.headers.get('content-type')||'';const textBody=(await response.text()).slice(0,12_000_000);const products=parsePage(textBody);if(products.length)return json({products,note:`تم العثور على ${products.length} منتجاً من البيانات المتاحة في رابط المشاركة. راجع الأسعار والكميات قبل تأكيد الطلب.`});return json({message:'وصلنا إلى رابط SHEIN، لكن الصفحة لم تُظهر بيانات المنتجات بشكل قابل للقراءة. هذا الرابط لا يكشف تفاصيل السلة للخادم حالياً.'},422);
- }catch(e){return json({message:'لم نتمكن من قراءة صفحة المشاركة من SHEIN حالياً. قد يكون الوصول الآلي محظوراً أو انتهت صلاحية الرابط. لا يمكن ضمان الاستيراد إلا إذا كانت SHEIN تتيح بيانات السلة عبر الرابط.'},502)}
+ try{
+   // Prefer Cloudflare Browser Rendering when the operator configures its account
+   // credentials. It executes page JavaScript; it does not bypass SHEIN login,
+   // CAPTCHA, access controls, or bot protections.
+   let textBody='', renderMode='basic-fetch';
+   if(env.CF_ACCOUNT_ID && env.CF_API_TOKEN){
+     const endpoint=`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/browser-rendering/content`;
+     const rendered=await fetch(endpoint,{method:'POST',headers:{'Authorization':`Bearer ${env.CF_API_TOKEN}`,'Content-Type':'application/json'},body:JSON.stringify({url:target.href, gotoOptions:{waitUntil:'networkidle',timeout:45000}}),signal:AbortSignal.timeout(55000)});
+     if(rendered.ok){textBody=(await rendered.text()).slice(0,12_000_000);renderMode='browser-rendering';}
+     else {const detail=(await rendered.text()).slice(0,500);return json({message:'خدمة المتصفح الآلي لم تعمل. تأكد من تفعيل Browser Rendering وصلاحية رمز Cloudflare. '+detail},502)}
+   } else {
+     const response=await fetch(target.href,{redirect:'follow',headers:{'User-Agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1','Accept':'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8','Accept-Language':'en-US,en;q=0.9,ar;q=0.8','Referer':'https://www.shein.com/'},signal:AbortSignal.timeout(18000)});
+     if(!response.ok)return json({message:'تعذر جلب بيانات السلة من SHEIN حالياً. جرّب تفعيل Browser Rendering في إعدادات Cloudflare.'},502);
+     const finalUrl=new URL(response.url);if(finalUrl.protocol!=='https:'||!/(^|\.)shein\.com$/i.test(finalUrl.hostname))return json({message:'رابط المشاركة حوّلنا إلى موقع خارج SHEIN، لذلك أوقفنا الاستيراد لحماية بياناتك.'},400);
+     textBody=(await response.text()).slice(0,12_000_000);
+   }
+   const products=parsePage(textBody);
+   if(products.length)return json({products,note:`تم العثور على ${products.length} منتجاً من البيانات المتاحة. راجع الأسعار والكميات قبل تأكيد الطلب.`,source:renderMode});
+   return json({message:renderMode==='browser-rendering'?'تم فتح صفحة SHEIN بمتصفح آلي، لكن لم تظهر بيانات السلة ضمن المحتوى المتاح. قد تكون تفاصيل السلة محمية أو تتطلب جلسة المستخدم.':'وصلنا إلى رابط SHEIN، لكن الصفحة لم تُظهر بيانات المنتجات بشكل قابل للقراءة. فعّل Browser Rendering من Cloudflare ثم أعد المحاولة.'},422);
+ }catch(e){return json({message:'تعذر استيراد السلة حالياً. تحقق من إعداد Browser Rendering ورمز Cloudflare، أو من صلاحية رابط المشاركة. لا يمكن قراءة سلة خاصة أو تجاوز تسجيل الدخول ووسائل الحماية.'},502)}
  }if(url.pathname.startsWith('/api/'))return json({message:'المسار غير موجود.'},404);return env.ASSETS.fetch(request)}};
