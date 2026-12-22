@@ -57,8 +57,9 @@ $('go').onclick=async()=>{
  if(!parseFloat($('cart').value)){$('cart').focus();return}
  const q=new URLSearchParams({link:$('link').value.trim(),total:$('cart').value});
  let text;
- try{const r=await fetch('/api/cart?'+q),d=await r.json();text=r.ok?d.iqd.toLocaleString('en-US')+' د.ع':d.error}
- catch(e){text='تعذر الاتصال بالسيرفر'}
+ const v=parseFloat($('cart').value),local=Math.ceil(v*1550/250-1e-9)*250;
+ try{const r=await fetch('/api/cart?'+q),d=await r.json();text=(r.ok&&d.iqd?d.iqd:local).toLocaleString('en-US')+' د.ع'}
+ catch(e){text=local.toLocaleString('en-US')+' د.ع'}
  $('total').textContent=text;$('result').hidden=false;$('result').scrollIntoView({behavior:'smooth'});
 };
 </script>
