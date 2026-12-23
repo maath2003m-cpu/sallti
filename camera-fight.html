@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>قتال الكاميرا</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;color:#fff;font-family:system-ui,sans-serif;height:100dvh;overflow:hidden}
+video{object-fit:cover;transform:scaleX(-1)}
+#remote{position:fixed;inset:0;width:100%;height:100%;transform:none}
+#local{position:fixed;bottom:12px;left:12px;width:32%;aspect-ratio:3/4;border:2px solid #fff;border-radius:10px;z-index:2}
+.solo #local{inset:0;width:100%;height:100%;border:0;border-radius:0;z-index:0}
+#hud{position:fixed;top:10px;left:10px;right:10px;z-index:3;display:flex;gap:12px}
+.bar{flex:1;background:#0009;border-radius:8px;padding:6px;font-size:14px}
+.bar i{display:block;height:14px;width:100%;background:#3c6;border-radius:4px;transition:width .2s;margin-top:4px}
+#msg{position:fixed;top:38%;width:100%;text-align:center;font-size:44px;font-weight:800;text-shadow:0 2px 8px #000;z-index:4;pointer-events:none}
+#menu{position:fixed;inset:0;background:#111e;z-index:5;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;text-align:center}
+button,input{font-size:20px;padding:14px;border-radius:10px;border:0;text-align:center}
+button{background:#e53935;color:#fff;font-weight:700}
+#again{position:fixed;bottom:40px;right:16px;z-index:6;display:none}
+.flash{animation:f .35s}@keyframes f{0%{box-shadow:inset 0 0 0 30px #f00}100%{box-shadow:inset 0 0 0 0 #f00}}
+</style>
+</head>
+<body>
+<video id="remote" autoplay playsinline></video>
+<video id="local" autoplay playsinline muted></video>
+<div id="hud">
+  <div class="bar">أنت <span id="myN">100</span><i id="myB"></i></div>
+  <div class="bar">الخصم <span id="opN">100</span><i id="opB"></i></div>
+</div>
+<div id="msg"></div>
+<div id="menu">
+  <h1>🥊 قتال الكاميرا</h1>
+  <p>ضع الجوال ثابتاً وابتعد مترين حتى يظهر جسمك. تأكد أن المكان حولك خالٍ.</p>
+  <button id="host">إنشاء غرفة</button>
+  <input id="code" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة">
+  <button id="join">دخول الغرفة</button>
+  <button id="solo" style="background:#555">تدريب وحدي</button>
+  <p id="status">⏳ الكود لم يبدأ بعد. إن بقيت هذه الرسالة فافتح الملف من رابط HTTPS في Chrome أو Safari.</p>
+</div>
+<button id="again">جولة جديدة</button>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const VER = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+
+let stream, pose, peer, conn, botTimer;
+let myHp = 100, opHp = 100, playing = false, blocking = false, solo = false, msgTimer;
+
+$('status').textContent = window.isSecureContext && navigator.mediaDevices
+  ? '✅ جاهز' : '⚠️ الكاميرا محجوبة هنا. ارفع الملف على رابط HTTPS وافتحه في Chrome أو Safari.';
+const say = (t, ms = 800) => {
+  clearTimeout(msgTimer); $('msg').textContent = t;
+  if (ms) msgTimer = setTimeout(() => $('msg').textContent = '', ms);
+};
+const status = t => $('status').textContent = t;
+const send = d => { if (conn?.open) conn.send(d); };
+
+function draw() {
+  for (const [p, v] of [['my', myHp], ['op', opHp]]) {
+    $(p + 'N').textContent = v;
+    $(p + 'B').style.width = v + '%';
+  }
+}
+
+async function setup() {
+  if (!navigator.mediaDevices) throw new Error('الكاميرا تحتاج رابط HTTPS');
+  if (!stream) {
+    status('جاري تشغيل الكاميرا...');
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } });
+    $('local').srcObject = stream;
+    await $('local').play();
+  }
+  if (!pose) {
+    status('جاري تحميل تتبع الحركة...');
+    const { PoseLandmarker, FilesetResolver } = await import(VER + '/vision_bundle.mjs');
+    const files = await FilesetResolver.forVisionTasks(VER + '/wasm');
+    pose = await PoseLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: MODEL }, runningMode: 'VIDEO', numPoses: 1
+    });
+    loop();
+  }
+}
+
+/* ---- كشف الحركات ---- */
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const seen = (...p) => p.every(q => (q.visibility ?? 0) > 0.6);
+const arms = [{ s: 11, e: 13, w: 15, bent: 0 }, { s: 12, e: 14, w: 16, bent: 0 }];
+let lastHit = 0, kickDown = true, lastVideoTime = -1;
+
+function detect(n, w, now) {
+  const width = Math.hypot(n[11].x - n[12].x, n[11].y - n[12].y);
+  blocking = seen(n[0], n[15], n[16]) &&
+    [15, 16].every(i => Math.hypot(n[i].x - n[0].x, n[i].y - n[0].y) < width * 0.9);
+
+  for (const a of arms) {
+    const S = w[a.s], E = w[a.e], W = w[a.w];
+    if (!seen(n[a.s], n[a.e], n[a.w])) continue;
+    const ext = dist(S, W) / (dist(S, E) + dist(E, W)); // 1 = ذراع ممدودة
+    if (ext < 0.7) a.bent = now;
+    // لكمة: ذراع مثنية ثم ممدودة بسرعة واليد مرفوعة
+    if (ext > 0.9 && now - a.bent < 350 && W.y < S.y + 0.25) {
+      a.bent = 0;
+      attack(8, '👊', now);
+    }
+  }
+
+  // ركلة: إحدى القدمين أعلى بكثير من الأخرى
+  if (seen(n[27], n[28])) {
+    const diff = Math.abs(w[27].y - w[28].y);
+    if (diff > 0.35 && kickDown) { kickDown = false; attack(15, '🦵', now); }
+    if (diff < 0.15) kickDown = true;
+  }
+}
+
+function loop() {
+  const v = $('local');
+  if (v.readyState >= 2 && v.currentTime !== lastVideoTime) {
+    lastVideoTime = v.currentTime;
+    const now = performance.now();
+    const r = pose.detectForVideo(v, now);
+    if (playing && r.landmarks[0]) detect(r.landmarks[0], r.worldLandmarks[0], now);
+    else blocking = false;
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---- قواعد القتال ---- */
+function attack(dmg, icon, now) {
+  if (!playing || blocking || now - lastHit < 600) return;
+  lastHit = now;
+  say(icon);
+  if (solo) { opHp = Math.max(0, opHp - dmg); draw(); if (!opHp) end(true); }
+  else send({ t: 'hit', dmg });
+}
+
+function takeHit(dmg) {
+  if (!playing) return;
+  const blocked = blocking;
+  if (blocked) dmg = 2;
+  myHp = Math.max(0, myHp - dmg);
+  draw();
+  say(blocked ? '🛡️ صد!' : '💥');
+  if (!blocked) {
+    navigator.vibrate?.(200);
+    document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
+  }
+  send({ t: 'hp', hp: myHp, blocked });
+  if (!myHp) end(false);
+}
+
+function end(won) {
+  playing = false; clearInterval(botTimer);
+  say(won ? '🏆 فزت!' : '😵 خسرت', 0);
+  $('again').style.display = 'block';
+}
+
+function start() {
+  myHp = opHp = 100; draw(); playing = false; clearInterval(botTimer);
+  $('menu').style.display = 'none'; $('again').style.display = 'none';
+  let n = 5;
+  const tick = () => {
+    if (n) { say(n--, 0); setTimeout(tick, 1000); return; }
+    say('قاتل!');
+    playing = true;
+    if (solo) botTimer = setInterval(() => {
+      say('⚠️ احمِ وجهك', 700);
+      setTimeout(() => takeHit(10), 800);
+    }, 4000);
+  };
+  tick();
+}
+
+/* ---- الاتصال بين الجوالين ---- */
+function wire(c) {
+  conn = c;
+  c.on('data', d => {
+    if (d.t === 'hit') takeHit(d.dmg);
+    if (d.t === 'hp') { opHp = d.hp; draw(); if (d.blocked) say('الخصم صدّها'); if (!opHp) end(true); }
+    if (d.t === 'start') start();
+  });
+  c.on('close', () => { playing = false; say('انقطع الاتصال', 0); });
+}
+const newPeer = id => new Promise((ok, fail) => {
+  peer?.destroy();
+  peer = new Peer(id);
+  peer.on('open', () => ok(peer));
+  peer.on('error', e => { status('خطأ في الاتصال: ' + e.type); fail(e); });
+});
+const showRemote = call => call.on('stream', s => { $('remote').srcObject = s; $('remote').play(); });
+
+async function run(fn) {
+  try { await setup(); await fn(); }
+  catch (e) { console.error(e); status('تعذر التشغيل: ' + (e.message || e.type || e.name)); }
+}
+
+$('host').onclick = () => run(async () => {
+  solo = false;
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  await newPeer('camfight-v1-' + code);
+  status('رمز الغرفة: ' + code + ' — أعطه لصديقك');
+  peer.on('call', call => { call.answer(stream); showRemote(call); });
+  peer.on('connection', c => {
+    if (conn?.open) { c.close(); return; }
+    wire(c);
+    c.on('open', () => { send({ t: 'start' }); start(); });
+  });
+});
+
+$('join').onclick = () => run(async () => {
+  solo = false;
+  const code = $('code').value.trim();
+  if (!/^\d{4}$/.test(code)) return status('اكتب الرمز المكون من 4 أرقام');
+  await newPeer();
+  status('جاري الدخول...');
+  const id = 'camfight-v1-' + code;
+  wire(peer.connect(id, { reliable: true }));
+  conn.on('open', () => showRemote(peer.call(id, stream)));
+});
+
+$('solo').onclick = () => run(async () => { solo = true; document.body.classList.add('solo'); start(); });
+$('host').addEventListener('click', () => document.body.classList.remove('solo'));
+$('join').addEventListener('click', () => document.body.classList.remove('solo'));
+$('again').onclick = () => { send({ t: 'start' }); start(); };
+</script>
+</body>
+</html>
