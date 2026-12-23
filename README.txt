@@ -1,19 +1,24 @@
-Qitaa — Standalone Cloudflare Pages project
+Qitaa — Cloudflare Pages project (fixed build)
 
-This is a separate website and is NOT connected to NC STORE.
+Files to deploy: index.html and _worker.js at the ROOT of the Pages upload.
 
-Files:
-- index.html: Arabic mobile-first SHEIN cart calculator.
-- _worker.js: Cloudflare Pages Advanced Mode worker. Uses Cloudflare Browser Rendering when configured, then parses publicly exposed page data. A basic fetch fallback remains available.
+Fixes in this build:
+- Uses the current Browser Run REST endpoint: /browser-run/content.
+- Uses the supported waitUntil value networkidle2 (networkidle is not a supported value).
 
-IMPORTANT: To enable JavaScript-rendered page reading, configure Cloudflare Browser Rendering for the same account and create these Worker/Pages secrets or environment variables:
-- CF_ACCOUNT_ID = your Cloudflare account ID
-- CF_API_TOKEN = an API token with the required Browser Rendering permission
+Cloudflare setup:
+1. Open Workers & Pages, then select the Qitaa Pages project.
+2. Open Settings > Variables and Secrets.
+3. Add these as encrypted secrets (not as public variables):
+   CF_ACCOUNT_ID = your Cloudflare account ID
+   CF_API_TOKEN = an API token with Browser Run - Edit permission (also known as Browser Rendering - Edit).
+4. Confirm Browser Run / Browser Rendering is available for the account, then save and redeploy.
+5. Keep _worker.js in the project root and ensure Pages Advanced Mode / ASSETS binding is configured for this project.
 
-Do not place the API token in index.html or publish it in a repository. Add it under Pages > Settings > Variables and Secrets, then redeploy. Confirm the Browser Rendering product is enabled for the account and that its usage/plan is acceptable.
+Security and limitations:
+- Never put CF_API_TOKEN in index.html or publish it in a public repository.
+- Browser Run executes page JavaScript but does not bypass SHEIN login, CAPTCHA, bot checks, or private-cart access controls.
+- A shared SHEIN link must expose product data without requiring the visitor's private logged-in session. If SHEIN does not expose the cart contents, automatic import cannot be guaranteed.
+- Customer-facing totals are IQD. The USD/IQD base rate is 1,550 and other currency factors are approximate; review them periodically.
 
-Browser Rendering executes page JavaScript; it does not bypass SHEIN login, CAPTCHA, bot checks, or private-cart access controls. A shared link must expose the cart contents without requiring a private logged-in session. If SHEIN does not expose product data to the shared page, automatic import cannot be guaranteed by this site alone.
-
-Currency display: customer-facing totals are IQD only. USD/IQD base is 1,550. Manual entry supports USD, SAR, BHD, AED, KWD, QAR, OMR, EUR and GBP. Fixed reference conversion factors are approximate and should be reviewed/updated by the operator.
-
-Deploy as a NEW Cloudflare Pages project (not NC STORE). Upload/deploy the contents of this folder using Pages Direct Upload or connect a Git repository. Configure the Advanced Mode worker entrypoint and ASSETS binding as required by Cloudflare Pages.
+This is a standalone Qitaa project and is not connected to NC STORE.

@@ -29,10 +29,10 @@ export default {async fetch(request,env){const url=new URL(request.url);if(reque
    // CAPTCHA, access controls, or bot protections.
    let textBody='', renderMode='basic-fetch';
    if(env.CF_ACCOUNT_ID && env.CF_API_TOKEN){
-     const endpoint=`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/browser-rendering/content`;
-     const rendered=await fetch(endpoint,{method:'POST',headers:{'Authorization':`Bearer ${env.CF_API_TOKEN}`,'Content-Type':'application/json'},body:JSON.stringify({url:target.href, gotoOptions:{waitUntil:'networkidle',timeout:45000}}),signal:AbortSignal.timeout(55000)});
+     const endpoint=`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/browser-run/content`;
+     const rendered=await fetch(endpoint,{method:'POST',headers:{'Authorization':`Bearer ${env.CF_API_TOKEN}`,'Content-Type':'application/json'},body:JSON.stringify({url:target.href, gotoOptions:{waitUntil:'networkidle2',timeout:45000}}),signal:AbortSignal.timeout(55000)});
      if(rendered.ok){textBody=(await rendered.text()).slice(0,12_000_000);renderMode='browser-rendering';}
-     else {const detail=(await rendered.text()).slice(0,500);return json({message:'خدمة المتصفح الآلي لم تعمل. تأكد من تفعيل Browser Rendering وصلاحية رمز Cloudflare. '+detail},502)}
+     else {const detail=(await rendered.text()).slice(0,500);return json({message:'خدمة المتصفح الآلي لم تعمل. تحقق من تفعيل Browser Run وصلاحية الرمز (Browser Run - Edit). رمز الخطأ: '+rendered.status},502)}
    } else {
      const response=await fetch(target.href,{redirect:'follow',headers:{'User-Agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1','Accept':'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8','Accept-Language':'en-US,en;q=0.9,ar;q=0.8','Referer':'https://www.shein.com/'},signal:AbortSignal.timeout(18000)});
      if(!response.ok)return json({message:'تعذر جلب بيانات السلة من SHEIN حالياً. جرّب تفعيل Browser Rendering في إعدادات Cloudflare.'},502);
